@@ -1,0 +1,344 @@
+﻿<Window x:Class="Comp_Inter_Lab3.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Инструменты компиляторов" Height="760" Width="1200">
+    <Grid Margin="12">
+
+        <TabControl>
+
+            <!-- ВКЛАДКА 1: твой ДКА (из ЛР1) -->
+            <TabItem Header="ДКА (редактирование и симуляция)">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Верхняя панель -->
+                    <Border BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Алфавит (например: ab01)" FontWeight="Bold"/>
+                                <TextBox x:Name="AlphabetBox" Height="26"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                <TextBlock Text="Стартовое состояние" FontWeight="Bold"/>
+                                <TextBox x:Name="StartStateBox" Height="26" Text="q0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                                <TextBlock Text="Принимающие (через запятую, например: q2,q5)" FontWeight="Bold"/>
+                                <TextBox x:Name="AcceptBox" Height="26"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button Content="Загрузить JSON" Margin="0,0,8,0" Padding="10,6" Click="LoadJson_Click"/>
+                                <Button Content="Сохранить JSON" Padding="10,6" Click="SaveJson_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Основная область -->
+                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.2*"/>
+                            <ColumnDefinition Width="2.8*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Таблица переходов -->
+                        <GroupBox Header="Таблица переходов (редактируемая)" Grid.Column="0" Margin="0,0,10,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+                                    <Button Content="Сгенерировать по списку состояний" Padding="10,6" Margin="0,0,8,0" Click="GenerateTable_Click"/>
+                                    <TextBox x:Name="StatesBox" Width="260" Height="26" Margin="0,0,8,0"
+                                             ToolTip="Список состояний через запятую, например: q0,q1,q2"
+                                             Text="q0,q1,q2"/>
+                                    <Button Content="Проверить ДКА" Padding="10,6" Click="Validate_Click"/>
+                                </StackPanel>
+
+                                <DataGrid x:Name="TransitionsGrid" Margin="8"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="True"
+                                          HeadersVisibility="Column"
+
+
+IsReadOnly="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="State" Binding="{Binding State}" Width="*"/>
+                                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="*"/>
+                                        <DataGridTextColumn Header="Next" Binding="{Binding Next}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </GroupBox>
+
+                        <!-- Симуляция -->
+                        <GroupBox Header="Симуляция ДКА" Grid.Column="1">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" BorderBrush="LightGray" BorderThickness="1" Margin="8" Padding="8" CornerRadius="6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="Входная цепочка" FontWeight="Bold"/>
+                                            <TextBox x:Name="InputBox" Height="26"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1" Content="Сброс" Margin="0,18,8,0" Padding="10,6" Click="Reset_Click"/>
+                                        <Button Grid.Column="2" Content="Шаг" Margin="0,18,8,0" Padding="10,6" Click="Step_Click"/>
+                                        <Button Grid.Column="3" Content="Запуск до конца" Margin="0,18,0,0" Padding="10,6" Click="RunAll_Click"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border DockPanel.Dock="Top" BorderBrush="LightGray" BorderThickness="1" Margin="8,0,8,8" Padding="8" CornerRadius="6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Текущее состояние: " FontWeight="Bold"/>
+                                        <TextBlock x:Name="CurrentStateText" Width="120"/>
+                                        <TextBlock Text="Позиция: " FontWeight="Bold" Margin="16,0,0,0"/>
+                                        <TextBlock x:Name="PositionText" Width="80"/>
+                                        <TextBlock Text="Статус: " FontWeight="Bold" Margin="16,0,0,0"/>
+                                        <TextBlock x:Name="StatusText"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <DataGrid x:Name="ConfigGrid" Margin="8"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tick" Binding="{Binding Tick}" Width="70"/>
+                                        <DataGridTextColumn Header="StateBefore" Binding="{Binding StateBefore}" Width="*"/>
+                                        <DataGridTextColumn Header="Symbol" Binding="{Binding Symbol}" Width="90"/>
+                                        <DataGridTextColumn Header="StateAfter" Binding="{Binding StateAfter}" Width="*"/>
+                                        <DataGridTextColumn Header="Remaining"
+
+
+Binding="{Binding Remaining}" Width="*"/>
+                                        <DataGridTextColumn Header="Comment" Binding="{Binding Comment}" Width="2*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </GroupBox>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ВКЛАДКА 2: Лексический анализ -->
+            <TabItem Header="Лексический анализатор">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Текст программы (вставь сюда или открой файл):" VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1" Content="Открыть файл" Margin="12,0,8,0" Padding="10,6" Click="OpenFile_Click"/>
+                            <Button Grid.Column="2" Content="Анализ" Padding="14,6" Click="Analyze_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,10,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.2*"/>
+                            <ColumnDefinition Width="2.8*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <GroupBox Header="Входной текст" Margin="0,0,10,0">
+                            <TextBox x:Name="ProgramTextBox"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas"
+                                     FontSize="14"/>
+                        </GroupBox>
+
+                        <GroupBox Header="Таблица лексем" Grid.Column="1">
+                            <DataGrid x:Name="TokensGrid"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="120"/>
+                                    <DataGridTextColumn Header="Lexeme" Binding="{Binding Lexeme}" Width="*"/>
+                                    <DataGridTextColumn Header="Line" Binding="{Binding Line}" Width="70"/>
+                                    <DataGridTextColumn Header="Column" Binding="{Binding Column}" Width="80"/>
+                                    <DataGridTextColumn Header="StartPos" Binding="{Binding StartPos}" Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </Grid>
+
+                    <Border Grid.Row="2" BorderBrush="LightGray" BorderThickness="1" Padding="8" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock Text="Ошибки:" FontWeight="Bold"/>
+                            <TextBlock x:Name="ErrorsText" Text="(нет)" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ВКЛАДКА 3: Синтаксический анализ -->
+            <TabItem Header="Синтаксический анализ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                       Text="Генерация польских форм записи арифметических выражений и построение синтаксического дерева"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,10"/>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Арифметическое выражение:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+                            <TextBox x:Name="ExpressionInputBox"
+                         Width="500"
+                         Height="28"
+                         VerticalAlignment="Center"
+                         Margin="0,0,10,0"/>
+                            <Button Content="Загрузить из файла"
+                        Width="150"
+                        Height="28"
+                        Margin="0,0,10,0"
+                        Click="OpenExpressionFile_Click"/>
+                            <Button Content="Построить"
+                        Width="120"
+                        Height="28"
+                        Click="BuildTree_Click"/>
+                        </StackPanel>
+
+                        <Grid Grid.Row="2" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <GroupBox Header="Префиксная форма" Grid.Column="0" Margin="0,0,5,0">
+                                <TextBox x:Name="PrefixBox"
+                             Margin="5"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             MinHeight="70"/>
+                            </GroupBox>
+
+                            <GroupBox Header="Постфиксная форма" Grid.Column="1" Margin="5,0,0,0">
+                                <TextBox x:Name="PostfixBox"
+                             Margin="5"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             MinHeight="70"/>
+                            </GroupBox>
+                        </Grid>
+
+                        <GroupBox Grid.Row="3" Header="Синтаксическое дерево" Margin="0,0,0,10">
+                            <TextBox x:Name="TreeOutputBox"
+                         Margin="5"
+                         IsReadOnly="True"
+                         FontFamily="Consolas"
+                         TextWrapping="NoWrap"
+                         AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         MinHeight="250"/>
+                        </GroupBox>
+
+                        <GroupBox Grid.Row="4" Header="Построение дерева из польских форм" Margin="0,0,0,10">
+                            <Grid Margin="5">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="Префиксная запись:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+                                    <TextBox x:Name="PrefixInputBox"
+                                 Width="420"
+                                 Height="28"
+                                 Margin="0,0,10,0"/>
+                                    <Button Content="Построить дерево из prefix"
+                                Width="180"
+                                Height="28"
+                                Click="BuildFromPrefix_Click"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="Постфиксная запись:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"/>
+                                    <TextBox x:Name="PostfixInputBox"
+                                 Width="420"
+                                 Height="28"
+                                 Margin="0,0,10,0"/>
+                                    <Button Content="Построить дерево из postfix"
+                                Width="180"
+                                Height="28"
+                                Click="BuildFromPostfix_Click"/>
+                                </StackPanel>
+
+                                <GroupBox Grid.Row="2" Header="Результат построения">
+                                    <TextBox x:Name="PolishTreeOutputBox"
+                                 Margin="5"
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 TextWrapping="NoWrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 MinHeight="180"/>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+
+                        <TextBlock Grid.Row="5"
+                       Text="Поддерживаются операторы +, -, *, / и круглые скобки."
+                       Foreground="Gray"
+                       Margin="0,5,0,0"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+
+    </Grid>
+</Window>
